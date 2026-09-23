@@ -7,7 +7,8 @@
   "module": "CommonJs",
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
-    "dev": "nodemon index.js",
+    "db:generate": "prisma generate --schema prisma/schema.prisma",
+    "dev": "nodemon --ignore generated/ index.js",
     "start": "node index.js"
   },
   "author": "",

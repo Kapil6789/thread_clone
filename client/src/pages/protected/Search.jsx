@@ -1,13 +1,12 @@
-import { Stack, Typography } from "@mui/material";
 import ProfileBar from "../../components/search/ProfileBar";
 import SearchInput from "../../components/search/SearchInput";
-import { useSelector, useDispatch } from "react-redux";
+import { useAppState, useAppDispatch } from "../../context/AppContext.jsx";
 import { useEffect } from "react";
-import { addToSearchedUsers } from "../../redux/slice";
+import { addToSearchedUsers } from "../../context/AppContext.jsx";
 
 const Search = () => {
-  const { searchedUsers } = useSelector((state) => state.service);
-  const dispatch = useDispatch();
+  const { searchedUsers } = useAppState();
+  const dispatch = useAppDispatch();
 
   // Clear search results when component unmounts
   useEffect(() => {
@@ -19,21 +18,17 @@ const Search = () => {
   return (
     <>
       <SearchInput />
-      <Stack flexDirection={"column"} gap={1} mb={5} width={"100%"} mx={"auto"}>
+      <div className="mx-auto mb-5 flex w-full flex-col gap-1">
         {searchedUsers && searchedUsers.length > 0 ? (
           searchedUsers.map((e) => {
             return <ProfileBar key={e.id} e={e} />;
           })
         ) : searchedUsers && searchedUsers.length === 0 ? (
-          <Typography variant="h6" textAlign={"center"} mb={5}>
-            No users found
-          </Typography>
+          <p className="mb-5 text-center text-sm text-gray-500">No users found</p>
         ) : (
-          <Typography variant="h6" textAlign={"center"} mb={5}>
-            Start searching...
-          </Typography>
+          <p className="mb-5 text-center text-sm text-gray-500">Start searching...</p>
         )}
-      </Stack>
+      </div>
     </>
   );
 };

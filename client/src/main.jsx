@@ -2,21 +2,24 @@ import React from "react";
 import ReactDOM from "react-dom/client";
 import App from "./App.jsx";
 import "./index.css";
-import { Provider } from "react-redux";
+import { AppProvider } from "./context/AppContext.jsx";
 import "react-toastify/dist/ReactToastify.css";
 import { ToastContainer } from "react-toastify";
 import { HelmetProvider } from "react-helmet-async";
-import store from "./redux/store.js";
+import AppErrorBoundary from "./components/common/AppErrorBoundary.jsx";
+
 
 const helmetContext = {};
 
 ReactDOM.createRoot(document.getElementById("root")).render(
   <React.StrictMode>
-    <Provider store={store}>
+    <AppProvider>
       <HelmetProvider context={helmetContext}>
-        <App />
+        <AppErrorBoundary>
+          <App />
+        </AppErrorBoundary>
       </HelmetProvider>
       <ToastContainer />
-    </Provider>
+    </AppProvider>
   </React.StrictMode>
 );

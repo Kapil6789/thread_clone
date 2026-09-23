@@ -1,14 +1,12 @@
-import { Grid, Stack, useMediaQuery } from "@mui/material";
 import Navbar from "./Navbar";
 import { IoMenu } from "react-icons/io5";
-import { useDispatch, useSelector } from "react-redux";
-import { toggleMainMenu } from "../../redux/slice";
+import { useAppDispatch, useAppState } from "../../context/AppContext.jsx";
+import { toggleMainMenu } from "../../context/AppContext.jsx";
 
 const Header = () => {
-  const { darkMode } = useSelector((state) => state.service);
-  const _700 = useMediaQuery("(min-width:700px)");
+  const { darkMode } = useAppState();
 
-  const dispatch = useDispatch();
+  const dispatch = useAppDispatch();
 
   const handleOpenMenu = (e) => {
     dispatch(toggleMainMenu(e.currentTarget));
@@ -16,72 +14,16 @@ const Header = () => {
 
   return (
     <>
-      {_700 ? (
-        <Stack
-          flexDirection={"row"}
-          height={52}
-          justifyContent={"space-around"}
-          alignItems={"center"}
-          position={"sticky"}
-          top={0}
-          py={1}
-        >
-            <img
-              src="/image.png"
-              alt="logo"
-              width={60}
-              height={50}
-            />
-         
-          <Stack
-            justifyContent={"center"}
-            width={"550px"}
-            bgcolor={darkMode ? "" : "#00aae4 "}
-            zIndex={2}
-            height={96}
-          >
-            <Navbar />
-          </Stack>
-          <IoMenu
-            size={36}
-            className="image-icon"
-            color="gray"
-            onClick={handleOpenMenu}
-          />
-        </Stack>
-      ) : (
-        <>
-          <Stack
-            position={"fixed"}
-            bottom={0}
-            justifyContent={"center"}
-            width={"100%"}
-            height={52}
-            p={1}
-            bgcolor={"#00aae4 "}
-            zIndex={2}
-          >
-            <Navbar />
-          </Stack>
-          <Grid
-            container
-            height={60}
-            justifyContent={"flex-end"}
-            alignItems={"center"}
-            p={1}
-          >
-            <Grid item xs={6}>
-              <img
-                src="/image.png"
-                alt="logo"
-                width={60}
-                height={35}
-              />
-            </Grid>
-            <IoMenu size={36} className="image-icon" color="gray" />
-          </Grid>
-        </>
-      )}
+      <header className={`sticky top-0 z-30 border-b ${darkMode ? "border-white/10 bg-[#121212]/95" : "border-gray-200 bg-white/95"} backdrop-blur`}>
+        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4">
+          <img src="/image.png" alt="Threadline" className="h-10 w-12 object-contain" />
+          <div className="hidden flex-1 justify-center md:flex"><Navbar /></div>
+          <button type="button" aria-label="Open menu" onClick={handleOpenMenu} className="rounded-full p-2 text-gray-500 hover:bg-gray-100 dark:hover:bg-white/10">
+            <IoMenu size={28} />
+          </button>
+        </div>
+      </header>
+      <div className={`fixed inset-x-0 bottom-0 z-30 border-t px-2 py-3 md:hidden ${darkMode ? "border-white/10 bg-[#121212]" : "border-gray-200 bg-white"}`}><Navbar /></div>
     </>
   );
 };

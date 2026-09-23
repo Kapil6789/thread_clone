@@ -1,36 +1,25 @@
-import {
-  Avatar,
-  Button,
-  Chip,
-  Stack,
-  Typography,
-  useMediaQuery,
-} from "@mui/material";
 import { FaInstagram } from "react-icons/fa";
 import { Link, Outlet, useParams } from "react-router-dom";
-import { useDispatch, useSelector } from "react-redux";
-import { useFollowUserMutation,useUserDetailsQuery } from "../../../redux/service.js";
-import { editProfileModal } from "../../../redux/slice.js";
+import { useAppDispatch, useAppState } from "../../../context/AppContext.jsx";
+import { useFollowUserMutation,useUserDetailsQuery } from "../../../api.js";
+import { editProfileModal } from "../../../context/AppContext.jsx";
 import { useEffect, useState } from "react";
 import EditProfile from "../../../components/modals/EditProfile";
 import { Bounce, toast } from "react-toastify";
 import { Helmet } from "react-helmet-async";
 
 const ProfileLayout = () => {
-  const dispatch = useDispatch();
+  const dispatch = useAppDispatch();
   const params = useParams();
 
   const { data } = useUserDetailsQuery(params?.id);
   const [followUser, followUserData] = useFollowUserMutation();
 
-  const { darkMode, myInfo } = useSelector((state) => state.service);
+  const { darkMode, myInfo } = useAppState();
 
   const [myAccount, setMyAccount] = useState();
   const [isFollowing, setIsFollowing] = useState();
 
-  const _300 = useMediaQuery("(min-width:300px)");
-  const _500 = useMediaQuery("(min-width:500px)");
-  const _700 = useMediaQuery("(min-width:700px)");
 
   const checkIsFollowing = () => {
     if (data && myInfo) {
@@ -62,7 +51,7 @@ const ProfileLayout = () => {
 
   useEffect(() => {
     if (followUserData.isSuccess) {
-      toast.success(followUserData.data.msg, {
+      toast.success(followUserData.data?.msg || "Follow updated", {
         position: "top-center",
         autoClose: 2500,
         hideProgressBar: false,
@@ -74,7 +63,7 @@ const ProfileLayout = () => {
       });
     }
     if (followUserData.isError) {
-      toast.error(followUserData.error.data.msg, {
+      toast.error(followUserData.error?.data?.msg || followUserData.error?.message || "Follow request failed", {
         position: "top-center",
         autoClose: 2500,
         hideProgressBar: false,
@@ -95,113 +84,31 @@ const ProfileLayout = () => {
   return (
     <>
     
-      <Stack
-        flexDirection={"column"}
-        gap={2}
-        p={2}
-        m={2}
-        width={_700 ? "800px" : "90%"}
-        mx={"auto"}
-      >
-        <Stack
-          flexDirection={"row"}
-          justifyContent={"space-between"}
-          alignItems={"flex-start"}
-        >
-          <Stack flexDirection={"column"} alignItems={"flex-start"} gap={1} flex={1}>
-            <Typography
-              variant="h2"
-              fontWeight={"bold"}
-              fontSize={_300 ? "2rem" : "1rem"}
-            >
-              {data ? (data.user ? data.user.username : "") : ""}
-            </Typography>
-            <Typography variant="subtitle2">
-              {data ? (data.user ? data.user.bio : "") : ""}
-            </Typography>
-            <Typography variant="h2" fontSize={_300 ? "1rem" : "0.8rem"}>
-              {data ? (data.user ? data.user.email : "") : ""}
-            </Typography>
-            <Chip
-              label="threads.net"
-              size="small"
-              sx={{ fontSize: _300 ? "0.8rem" : "0.6rem" }}
-            />
-          </Stack>
-          <Stack flexDirection={"column"} alignItems={"center"} gap={1}>
-            <Avatar
-              src={data ? (data.user ? data.user.profilePic : "") : ""}
-              alt={data ? (data.user ? data.user.userName : "") : ""}
-              sx={{ width: _300 ? 60 : 40, height: _300 ? 60 : 40 }}
-            />
-            <FaInstagram size={_300 ? 30 : 20} />
-          </Stack>
-        </Stack>
-        <Typography variant="subtitle2">
-          {data ? (data.user ? data.user.bio : "") : ""}
-        </Typography>
-        <Stack
-          flexDirection={"row"}
-          justifyContent={"flex-start"}
-          alignItems={"center"}
-        >
-          <Typography variant="subtitle2" color={"gray"}>
-            {data
-              ? data.user
-                ? data.user.followers.length > 0
-                  ? `${data.user.followers.length} followers`
-                  : "No Followers"
-                : ""
-              : ""}
-          </Typography>
-        </Stack>
-      </Stack>
-      <Button
-        size="large"
-        sx={{
-          color: darkMode ? "whitesmoke" : "black",
-          width: _700 ? "800px" : "90%",
-          mx: "auto",
-          textAlign: "center",
-          border: "1px solid gray",
-          borderRadius: "10px",
-          ":hover": {
-            cursor: "pointer",
-          },
-        }}
-        onClick={myAccount ? handleOpenEditModal : handleFollow}
-      >
-        {myAccount ? " Edit Profile" : isFollowing ? "unfollow" : "Follow user"}
-      </Button>
-      <Stack
-        flexDirection={"row"}
-        justifyContent={"space-evenly"}
-        my={5}
-        pb={2}
-        borderBottom={"2px solid gray"}
-        fontSize={_500 ? "1.2rem" : _300 ? "1.1rem" : "0.9rem"}
-        width={_700 ? "800px" : "90%"}
-        mx={"auto"}
-      >
+      <section className="mx-auto my-5 w-[min(100%-2rem,50rem)] rounded-3xl border border-gray-200 p-5 dark:border-white/10">
+        <div className="flex items-start justify-between gap-5"><div className="min-w-0"><h1 className="text-2xl font-bold">{data?.user?.username || ""}</h1><p className="mt-1 text-sm text-gray-500">{data?.user?.email || ""}</p><p className="mt-3 text-sm">{data?.user?.bio || ""}</p><span className="mt-4 inline-block rounded-full bg-gray-100 px-3 py-1 text-xs text-gray-600 dark:bg-white/10 dark:text-gray-300">threads.net</span></div><img src={data?.user?.profilePic || "/image.png"} alt={data?.user?.username || "Profile"} className="h-16 w-16 rounded-full object-cover sm:h-20 sm:w-20" /></div>
+        <div className="mt-4 flex items-center gap-2 text-sm text-gray-500"><span>{data?.user?.followers?.length || 0} followers</span><FaInstagram /></div>
+      </section>
+      <button className="mx-auto block w-[min(100%-2rem,50rem)] rounded-full border border-gray-300 px-5 py-3 text-sm font-semibold hover:bg-gray-50 dark:border-white/20 dark:hover:bg-white/5" onClick={myAccount ? handleOpenEditModal : handleFollow}>{myAccount ? "Edit profile" : isFollowing ? "Unfollow" : "Follow"}</button>
+      <nav className="mx-auto my-5 flex w-[min(100%-2rem,50rem)] justify-around border-b border-gray-200 pb-3 text-sm font-semibold dark:border-white/10 sm:text-base">
         <Link
           to={`/profile/threads/${data?.user.id}`}
-          className={`link ${darkMode ? "mode" : ""}`}
+          className="text-inherit no-underline hover:text-gray-500"
         >
           Threads
         </Link>
         <Link
           to={`/profile/replies/${data?.user.id}`}
-          className={`link ${darkMode ? "mode" : ""}`}
+          className="text-inherit no-underline hover:text-gray-500"
         >
           Replies
         </Link>
         <Link
           to={`/profile/reposts/${data?.user.id}`}
-          className={`link ${darkMode ? "mode" : ""}`}
+          className="text-inherit no-underline hover:text-gray-500"
         >
           Reposts
         </Link>
-      </Stack>
+      </nav>
       <Outlet />
       <EditProfile />
     </>

@@ -1,14 +1,13 @@
-import { Menu, MenuItem } from "@mui/material";
-import { useDispatch, useSelector } from "react-redux";
-import { toggleMyMenu } from "../../redux/slice";
-import { useDeletePostMutation } from "../../redux/service.js";
+import { useAppDispatch, useAppState } from "../../context/AppContext.jsx";
+import { toggleMyMenu } from "../../context/AppContext.jsx";
+import { useDeletePostMutation } from "../../api.js";
 import { useEffect } from "react";
 import { Bounce, toast } from "react-toastify";
 
 const MyMenu = () => {
-  const { anchorE2, postId } = useSelector((state) => state.service);
+  const { anchorE2, postId } = useAppState();
 
-  const dispatch = useDispatch();
+  const dispatch = useAppDispatch();
 
   const [deletePost, deletePostData] = useDeletePostMutation();
 
@@ -23,7 +22,7 @@ const MyMenu = () => {
 
   useEffect(() => {
     if (deletePostData.isSuccess) {
-      toast.warning(deletePostData.data.msg, {
+      toast.warning(deletePostData.data?.msg || "Post deleted", {
         position: "top-center",
         autoClose: 2500,
         hideProgressBar: false,
@@ -35,7 +34,7 @@ const MyMenu = () => {
       });
     }
     if (deletePostData.isError) {
-      toast.error(deletePostData.error.data.msg, {
+      toast.error(deletePostData.error?.data?.msg || deletePostData.error?.message || "Post deletion failed", {
         position: "top-center",
         autoClose: 2500,
         hideProgressBar: false,
@@ -48,19 +47,12 @@ const MyMenu = () => {
     }
   }, [deletePostData.isSuccess, deletePostData.isError]);
 
-  return (
-    <>
-      <Menu
-        anchorEl={anchorE2}
-        open={anchorE2 !== null ? true : false}
-        onClose={handleClose}
-        anchorOrigin={{ vertical: "bottom", horizontal: "right" }}
-        transformOrigin={{ vertical: "top", horizontal: "right" }}
-      >
-        <MenuItem onClick={handleDeletePost}>Delete</MenuItem>
-      </Menu>
-    </>
-  );
+  if (!anchorE2) return null;
+  return <div className="fixed inset-0 z-50" onClick={handleClose}>
+    <div className="absolute right-4 top-24 w-44 rounded-2xl border border-gray-200 bg-white p-1.5 text-gray-900 shadow-xl dark:border-white/10 dark:bg-[#202020] dark:text-white" onClick={(event) => event.stopPropagation()}>
+      <button onClick={handleDeletePost} className="w-full rounded-xl px-4 py-3 text-left text-sm text-red-600 hover:bg-red-50 dark:hover:bg-red-500/10">Delete post</button>
+    </div>
+  </div>;
 };
 
 export default MyMenu;

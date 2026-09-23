@@ -1,18 +1,11 @@
-import { Stack, Typography, useMediaQuery } from "@mui/material";
-import { useSelector } from "react-redux";
+import { useAppState } from "../../../context/AppContext.jsx";
 import Comments from "../../../components/Home/Post/Comments";
 
 const Replies = () => {
-  const { user } = useSelector((state) => state.service);
-  const _700 = useMediaQuery("(min-width:700px)");
+  const { user } = useAppState();
   return (
     <>
-      <Stack
-        flexDirection={"column"}
-        gap={2}
-        width={_700 ? "800px" : "90%"}
-        mx={"auto"}
-      >
+      <div className="mx-auto flex w-[min(100%-2rem,50rem)] flex-col gap-2">
         {user ? (
           user.user ? (
             user.user.replies.length > 0 ? (
@@ -20,13 +13,11 @@ const Replies = () => {
                 return <Comments key={e._id} e={e} postId={e.post} />;
               })
             ) : (
-              <Typography textAlign={"center"} variant="h6">
-                No Replies yet !
-              </Typography>
+              <p className="py-12 text-center text-sm text-gray-500">No replies yet</p>
             )
           ) : null
         ) : null}
-      </Stack>
+      </div>
     </>
   );
 };

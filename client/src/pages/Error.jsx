@@ -1,4 +1,3 @@
-import { Button, Stack, Typography } from "@mui/material";
 import { useNavigate } from "react-router-dom";
 
 const Error = () => {
@@ -6,48 +5,12 @@ const Error = () => {
 
   return (
     <>
-      <Stack
-        width={"100%"}
-        height={"100vh"}
-        flexDirection={"row"}
-        justifyContent={"center"}
-        alignItems={"center"}
-        sx={{
-          background: 'url("/404-error-background_395-2147490955.avif")',
-          backgroundRepeat: "no-repeat",
-          backgroundSize: "cover",
-        }}
-      >
-        <Stack
-          p={5}
-          border={"2px solid black"}
-          bgcolor={"wheat"}
-          borderRadius={"10px"}
-          flexDirection={"column"}
-          alignItems={"center"}
-          gap={2}
-          boxShadow={"7px 7px 7px white"}
-        >
-          <Typography variant="h3">OOP`s</Typography>
-          <Typography variant="h6">You entered wrong location !</Typography>
-          <Button
-            size="large"
-            sx={{
-              bgcolor: "blue",
-              color: "white",
-              borderRadius: "10px",
-              p: 2,
-              ":hover": {
-                bgcolor: "green",
-                cursor: "pointer",
-              },
-            }}
-            onClick={() => navigate(-1)}
-          >
-            Go Back
-          </Button>
-        </Stack>
-      </Stack>
+      <main className="flex min-h-screen items-center justify-center bg-cover bg-center p-6" style={{ backgroundImage: 'url("/404-error-background_395-2147490955.avif")' }}>
+        <section className="rounded-3xl border border-white/20 bg-white/90 p-10 text-center shadow-2xl backdrop-blur">
+          <p className="text-sm font-semibold uppercase tracking-[0.25em] text-gray-500">404 error</p><h1 className="mt-3 text-4xl font-bold">Page not found</h1><p className="mt-2 text-gray-600">That page doesn’t exist or may have moved.</p>
+          <button className="mt-7 rounded-full bg-black px-6 py-3 font-semibold text-white hover:bg-gray-800" onClick={() => navigate(-1)}>Go back</button>
+        </section>
+      </main>
     </>
   );
 };

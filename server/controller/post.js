@@ -187,10 +187,10 @@ const deletePost = async (req, res) => {
                 id: id,
             },
         });
-        return res.status(401).json({ msg: "Post delete successfully" })
+        return res.status(200).json({ msg: "Post deleted successfully", id })
     }
     catch (err) {
-        return res.status(402).json({ msg: "error in delete post", err: err.message })
+        return res.status(500).json({ msg: "Error deleting post", err: err.message })
     }
 }
 
@@ -238,6 +238,7 @@ const likePost = async (req, res) => {
         return res.status(200).json({ msg: "Post liked" })
 
     } catch (err) {
+        console.error("Like/unlike request failed:", err);
         return res.status(500).json({ msg: "Error in like/unlike", error: err.message })
     }
 }
@@ -260,25 +261,18 @@ const repost = async (req, res) => {
       return res.status(404).json({ msg: "No such post!" });
     }
 
-    const user = await prisma.user.findUnique({
-      where: { id: userId },
-      include: {
-        reposts: {
-          where: { id: postId },
-        },
-      },
+    const existingRepost = await prisma.repost.findFirst({
+      where: { userId, postId },
     });
 
-    if (user.reposts.length > 0) {
+    if (existingRepost) {
       return res.status(400).json({ msg: "This post is already reposted!" });
     }
 
-    await prisma.user.update({
-      where: { id: userId },
+    await prisma.repost.create({
       data: {
-        reposts: {
-          connect: { id: postId }
-        }
+        user: { connect: { id: userId } },
+        post: { connect: { id: postId } },
       }
     });
 

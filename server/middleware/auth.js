@@ -2,6 +2,8 @@ import jwt from "jsonwebtoken"
 
 import prisma from "../prisma/connector.js";
 
+// Keep this fallback aligned with the key used by signup and login in user.js.
+const JWT_SECRET = process.env.JWT_SECRET || "dev_jwt_secret_key";
 
 const auth = async (req, res, next) => {
     try {
@@ -9,7 +11,7 @@ const auth = async (req, res, next) => {
         if (!token) {
             return res.status(401).json({ msg: "Please login before accessing the resources" })
         }
-        const decodedToken = jwt.verify(token, process.env.JWT_SECRET)
+        const decodedToken = jwt.verify(token, JWT_SECRET)
         if (!decodedToken) {
             return res.status(400).json({ msg: "error while decoding token in auth" })
         }

@@ -3,14 +3,14 @@ import prisma from "../prisma/connector.js"
 
 const addComments = async (req, res) => {
   try {
-    const postId = parseInt(req.params.postId); // Changed from id to postId
-    const { text } = req.body;
+    const postId = Number(req.params.postId);
+    const text = typeof req.body?.text === "string" ? req.body.text.trim() : "";
 
-    if (!postId) {
-      return res.status(400).json({ msg: "Post ID is required" });
+    if (!Number.isSafeInteger(postId) || postId <= 0) {
+      return res.status(400).json({ msg: "A valid post ID is required" });
     }
     if (!text) {
-      return res.status(400).json({ msg: "No comment text provided!" });
+      return res.status(400).json({ msg: "Write a comment before submitting" });
     }
 
     const postExist = await prisma.post.findUnique({
@@ -21,16 +21,11 @@ const addComments = async (req, res) => {
       return res.status(404).json({ msg: "No such post" });
     }
 
-    // Create the comment (connect to post and author)
     const newComment = await prisma.comment.create({
       data: {
         text,
-        author: {
-          connect: { id: req.user.id }
-        },
-        post: {
-          connect: { id: postId } // Use postId here
-        }
+        authorId: req.user.id,
+        postId,
       },
       include: {
         author: {
@@ -43,10 +38,10 @@ const addComments = async (req, res) => {
       }
     });
 
-    res.status(201).json({ msg: "Commented!", comment: newComment });
+    return res.status(201).json({ msg: "Commented!", comment: newComment });
 
   } catch (err) {
-    console.error(err);
+    console.error("Add comment failed:", err);
     res.status(500).json({
       msg: "error in adding comments",
       err: err.message

@@ -1,36 +1,22 @@
-import {
-  Avatar,
-  Box,
-  Button,
-  Dialog,
-  DialogContent,
-  DialogTitle,
-  Stack,
-  Typography,
-  useMediaQuery,
-} from "@mui/material";
 import { useEffect, useRef, useState } from "react";
 import { RxCross2 } from "react-icons/rx";
-import { useDispatch, useSelector } from "react-redux";
-import { editProfileModal } from "../../redux/slice";
+import { useAppDispatch, useAppState } from "../../context/AppContext.jsx";
+import { editProfileModal } from "../../context/AppContext.jsx";
 import { useParams } from "react-router-dom";
-import {useUserDetailsQuery,useUpdateProfileMutation} from "../../redux/service.js";
+import {useUserDetailsQuery,useUpdateProfileMutation} from "../../api.js";
 
 import Loading from "../common/Loading";
 import { Bounce, toast } from "react-toastify";
 
 const EditProfile = () => {
-  const { openEditProfileModal, myInfo } = useSelector(
-    (state) => state.service
-  );
-  const _700 = useMediaQuery("(min-width:700px)");
+  const { openEditProfileModal, myInfo } = useAppState();
 
   const [pic, setPic] = useState();
   const [bio, setBio] = useState();
 
   const params = useParams();
   const imgRef = useRef();
-  const dispatch = useDispatch();
+  const dispatch = useAppDispatch();
 
   const [updateProfile, updateProfileData] = useUpdateProfileMutation();
   const { refetch } = useUserDetailsQuery(params?.id);
@@ -60,7 +46,7 @@ const EditProfile = () => {
   useEffect(() => {
     if (updateProfileData.isSuccess) {
       refetch();
-      toast.success(updateProfileData.data.msg, {
+      toast.success(updateProfileData.data?.msg || "Profile updated", {
         position: "top-center",
         autoClose: 2500,
         hideProgressBar: false,
@@ -72,7 +58,7 @@ const EditProfile = () => {
       });
     }
     if (updateProfileData.isError) {
-      toast.error(updateProfileData.error.data.msg, {
+      toast.error(updateProfileData.error?.data?.msg || updateProfileData.error?.message || "Profile update failed", {
         position: "top-center",
         autoClose: 2500,
         hideProgressBar: false,
@@ -87,32 +73,17 @@ const EditProfile = () => {
 
   return (
     <>
-      <Dialog
-        open={openEditProfileModal}
-        onClose={handleClose}
-        fullWidth
-        fullScreen={_700 ? false : true}
-      >
+      {openEditProfileModal && <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/60 p-0 sm:items-center sm:p-4" onMouseDown={(event) => { if (event.target === event.currentTarget) handleClose(); }}>
+        <section role="dialog" aria-modal="true" aria-labelledby="edit-profile-title" className="max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-t-3xl bg-white p-6 text-gray-900 shadow-2xl dark:bg-[#1d1d1d] dark:text-white sm:rounded-3xl">
         {updateProfileData.isLoading ? (
-          <Stack height={"60vh"}>
+          <div className="h-[60vh]">
             <Loading />
-          </Stack>
+          </div>
         ) : (
           <>
-            <Box
-              position={"absolute"}
-              top={20}
-              right={20}
-              onClick={handleClose}
-            >
-              <RxCross2 size={28} className="image-icon" />
-            </Box>
-            <DialogTitle textAlign={"center"} mb={5}>
-              Edit Profile
-            </DialogTitle>
-            <DialogContent>
-              <Stack flexDirection={"column"} gap={1}>
-                <Avatar
+            <div className="mb-6 flex items-center justify-between"><h2 id="edit-profile-title" className="text-lg font-semibold">Edit profile</h2><button onClick={handleClose} aria-label="Close" className="rounded-full p-2 hover:bg-gray-100 dark:hover:bg-white/10"><RxCross2 size={22} /></button></div>
+            <div className="flex flex-col gap-4">
+                <img
                   src={
                     pic
                       ? URL.createObjectURL(pic)
@@ -121,99 +92,46 @@ const EditProfile = () => {
                       : ""
                   }
                   alt={myInfo ? myInfo.userName : ""}
-                  sx={{ width: 96, height: 96, alignSelf: "center" }}
+                  className="mx-auto h-24 w-24 rounded-full object-cover"
                 />
-                <Button
-                  size="large"
-                  sx={{
-                    border: "2px solid gray",
-                    borderRadius: "10px",
-                    width: 96,
-                    height: 40,
-                    alignSelf: "center",
-                    my: 2,
-                    ":hover": { cursor: "pointer" },
-                  }}
-                  onClick={handlePhoto}
-                >
+                <button className="mx-auto rounded-full border border-gray-300 px-5 py-2 text-sm font-medium hover:bg-gray-50 dark:border-white/20 dark:hover:bg-white/10" onClick={handlePhoto}>
                   Change
-                </Button>
+                </button>
                 <input
                   type="file"
-                  className="file-input"
+                  className="hidden"
                   accept="image/*"
                   ref={imgRef}
                   onChange={(e) => setPic(e.target.files[0])}
                 />
-                <Typography
-                  variant="subtitle1"
-                  fontWeight={"bold"}
-                  fontSize={"1.2rem"}
-                  my={2}
-                >
-                  Username
-                </Typography>
+                <label className="text-sm font-medium">Username</label>
                 <input
                   type="text"
                   value={myInfo ? myInfo.userName : ""}
                   readOnly
-                  className="text1"
+                  className="w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-3 text-sm text-gray-500 outline-none dark:border-white/10 dark:bg-white/5"
                 />
-              </Stack>
-              <Stack flexDirection={"column"} gap={1}>
-                <Typography
-                  variant="subtitle1"
-                  fontWeight={"bold"}
-                  fontSize={"1.2rem"}
-                  my={2}
-                >
-                  email
-                </Typography>
+                <label className="text-sm font-medium">Email</label>
                 <input
                   type="text"
                   value={myInfo ? myInfo.email : ""}
                   readOnly
-                  className="text1"
+                  className="w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-3 text-sm text-gray-500 outline-none dark:border-white/10 dark:bg-white/5"
                 />
-              </Stack>
-              <Stack flexDirection={"column"} gap={1}>
-                <Typography
-                  variant="subtitle1"
-                  fontWeight={"bold"}
-                  fontSize={"1.2rem"}
-                  my={2}
-                >
-                  Bio
-                </Typography>
+                <label className="text-sm font-medium">Bio</label>
                 <input
                   type="text"
-                  className="text1"
+                  className="w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-3 text-sm outline-none focus:border-gray-400 dark:border-white/10 dark:bg-white/5"
                   placeholder={myInfo ? myInfo.bio : ""}
                   value={bio ? bio : ""}
                   onChange={(e) => setBio(e.target.value)}
                 />
-              </Stack>
-              <Button
-                size="large"
-                sx={{
-                  border: "2px solid gray",
-                  borderRadius: "10px",
-                  bgcolor: "GrayText",
-                  color: "white",
-                  width: "100%",
-                  my: 2,
-                  fontSize: "1.2rem",
-                  ":hover": { cursor: "pointer", bgcolor: "gray" },
-                }}
-                onClick={handleUpdate}
-              >
-                {" "}
-                Update{" "}
-              </Button>
-            </DialogContent>
+                <button onClick={handleUpdate} className="mt-2 w-full rounded-full bg-black px-5 py-3 font-semibold text-white hover:bg-gray-800 dark:bg-white dark:text-black">Save changes</button>
+            </div>
           </>
         )}
-      </Dialog>
+        </section>
+      </div>}
     </>
   );
 };

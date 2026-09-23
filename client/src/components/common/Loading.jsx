@@ -1,18 +1,8 @@
-import { Stack, CircularProgress } from "@mui/material";
-
 const Loading = () => {
   return (
-    <Stack
-      flexDirection={"row"}
-      minHeight={"50vh"}
-      width={"100%"}
-      height={"100%"}
-      justifyContent={"center"}
-      alignItems={"center"}
-      my={5}
-    >
-      <CircularProgress color="success" />
-    </Stack>
+    <div className="my-10 flex min-h-[50vh] w-full items-center justify-center" role="status" aria-label="Loading">
+      <span className="h-9 w-9 animate-spin rounded-full border-4 border-gray-300 border-t-emerald-500" />
+    </div>
   );
 };
 

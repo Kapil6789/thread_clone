@@ -1,21 +1,18 @@
-import { Stack, Typography, useMediaQuery } from "@mui/material";
 import { IoIosMore } from "react-icons/io";
 import PostOne from "./Post/PostOne";
 import PostTwo from "./Post/PostTwo";
-import { useDispatch, useSelector } from "react-redux";
-import { addPostId, toggleMyMenu } from "../../redux/slice";
+import { useAppDispatch, useAppState } from "../../context/AppContext.jsx";
+import { addPostId, toggleMyMenu } from "../../context/AppContext.jsx";
 import { useEffect, useState } from "react";
+import formatRelativeTime from "../../utils/formatRelativeTime.js";
 
 const Post = ({ e }) => {
-  const { darkMode, myInfo } = useSelector((state) => state.service);
+  const { darkMode, myInfo } = useAppState();
 
   const [isAdmin, setIsAdmin] = useState();
 
-  const _300 = useMediaQuery("(min-width:300px)");
-  const _400 = useMediaQuery("(min-width:400px)");
-  const _700 = useMediaQuery("(min-width:700px)");
 
-  const dispatch = useDispatch();
+  const dispatch = useAppDispatch();
 
   const handleOpenMenu = (event) => {
     dispatch(addPostId(e.id));
@@ -38,47 +35,20 @@ const Post = ({ e }) => {
 
   return (
     <>
-      <Stack
-        flexDirection={"row"}
-        justifyContent={"space-between"}
-        borderBottom={"3px solid gray"}
-        p={_700 ? 2 : _400 ? 1 : "5px"}
-        mx={"auto"}
-        width={_700 ? "70%" : _300 ? "90%" : "100%"}
-        sx={{
-          ":hover": {
-            cursor: "pointer",
-            boxShadow: _700 ? "10px 10px 10px gray" : "",
-          },
-          transition: "all ease-in-out 0.3s",
-        }}
-      >
-        <Stack flexDirection={"row"} gap={_700 ? 2 : 1}>
+      <article className="mx-auto flex w-full items-start justify-between border-b border-gray-200 p-3 transition hover:bg-gray-50 dark:border-white/10 dark:hover:bg-white/[0.03] md:w-[min(100%,50rem)] md:p-5">
+        <div className="flex min-w-0 flex-1 gap-3">
           <PostOne e={e} />
           <PostTwo e={e} />
-        </Stack>
-        <Stack
-          flexDirection={"row"}
-          justifyContent={"center"}
-          gap={1}
-          fontSize={"1rem"}
-        >
-          <Typography
-            variant="caption"
-            color={darkMode ? "white" : "GrayText"}
-            fontSize={"1rem"}
-            position={"relative"}
-            top={2}
-          >
-            24h
-          </Typography>
+        </div>
+        <div className="ml-2 flex items-center gap-1 text-sm text-gray-500">
+          <time dateTime={e?.createdAt || undefined} title={e?.createdAt ? new Date(e.createdAt).toLocaleString() : undefined}>{formatRelativeTime(e?.createdAt)}</time>
           {isAdmin ? (
-            <IoIosMore size={_700 ? 28 : 20} onClick={handleOpenMenu} />
+            <button aria-label="Post options" className="rounded-full p-1 hover:bg-gray-200 dark:hover:bg-white/10" onClick={handleOpenMenu}><IoIosMore size={22} /></button>
           ) : (
-            <IoIosMore size={_700 ? 28 : 20} />
+            <IoIosMore size={22} />
           )}
-        </Stack>
-      </Stack>
+        </div>
+      </article>
     </>
   );
 };

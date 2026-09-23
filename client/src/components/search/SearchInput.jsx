@@ -1,19 +1,16 @@
-import { InputAdornment, TextField, Stack, useMediaQuery } from "@mui/material";
 import { useEffect, useState } from "react";
 import { FaSearch } from "react-icons/fa";
-import { useDispatch, useSelector } from "react-redux";
-import { useLazySearchUsersQuery } from "../../redux/service.js";
-import { addToSearchedUsers } from "../../redux/slice";
+import { useAppDispatch, useAppState } from "../../context/AppContext.jsx";
+import { useLazySearchUsersQuery } from "../../api.js";
+import { addToSearchedUsers } from "../../context/AppContext.jsx";
 import { Bounce, toast } from "react-toastify";
 
 const SearchInput = () => {
-  const { darkMode } = useSelector((state) => state.service);
 
   const [query, setQuery] = useState("");
   const [triggerSearch, { data, isLoading, error }] = useLazySearchUsersQuery();
 
-  const dispatch = useDispatch();
-  const _700 = useMediaQuery("(min-width:700px)");
+  const dispatch = useAppDispatch();
 
   useEffect(() => {
     const delayedSearch = setTimeout(() => {
@@ -46,7 +43,7 @@ const SearchInput = () => {
       });
     }
     if (error) {
-      toast.error(error.data.msg, {
+      toast.error(error?.data?.msg || error?.message || "Search failed", {
         position: "top-center",
         autoClose: 2500,
         hideProgressBar: false,
@@ -61,40 +58,17 @@ const SearchInput = () => {
 
   return (
     <>
-      <Stack width={_700 ? "80%" : "90%"} maxWidth="700px" mx="auto" p={2}>
-        <TextField
-          fullWidth
-          variant="outlined"
-          placeholder="Search by username and email"
-          value={query}
-          onChange={handleInputChange}
-          sx={{
-            "& .MuiOutlinedInput-root": {
-              borderRadius: "15px",
-              color: darkMode ? "whitesmoke" : "black",
-              my:"70px"
-            },
-          }}
-          InputProps={{
-            startAdornment: (
-              <InputAdornment
-                position="start"
-                sx={{ color: darkMode ? "whitesmoke" : "black" }}
-              >
-                <FaSearch />
-              </InputAdornment>
-            ),
-          }}
-        />
+      <div className="mx-auto w-[min(100%-2rem,44rem)] py-12">
+        <label className="flex items-center gap-3 rounded-2xl border border-gray-200 bg-gray-50 px-4 py-3.5 focus-within:border-gray-400 dark:border-white/10 dark:bg-white/5"><FaSearch className="shrink-0 text-gray-500" /><input aria-label="Search users" className="w-full bg-transparent text-sm outline-none placeholder:text-gray-500" placeholder="Search people by name or email" value={query} onChange={handleInputChange} /></label>
         {isLoading && query && (
-          <p style={{ textAlign: "center", marginTop: "10px" }}>Searching...</p>
+          <p className="mt-3 text-center text-sm text-gray-500">Searching...</p>
         )}
         {error && (
-          <p style={{ textAlign: "center", marginTop: "10px", color: "red" }}>
+          <p className="mt-3 text-center text-sm text-red-500">
             Error searching users
           </p>
         )}
-      </Stack>
+      </div>
     </>
   );
 };

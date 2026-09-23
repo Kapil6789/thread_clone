@@ -1,17 +1,16 @@
-import { Menu, MenuItem } from "@mui/material";
-import { useDispatch, useSelector } from "react-redux";
+import { useAppDispatch, useAppState } from "../../context/AppContext.jsx";
 import { Link } from "react-router-dom";
-import { toggleColorMode, toggleMainMenu } from "../../redux/slice";
-import { useLogoutMeMutation } from "../../redux/service.js";
+import { toggleColorMode, toggleMainMenu } from "../../context/AppContext.jsx";
+import { useLogoutMeMutation } from "../../api.js";
 import { useEffect } from "react";
 import { Bounce, toast } from "react-toastify";
 
 const MainMenu = () => {
-  const { anchorE1, myInfo } = useSelector((state) => state.service);
+  const { anchorE1, myInfo } = useAppState();
 
   const [logoutMe, logoutMeData] = useLogoutMeMutation();
 
-  const dispatch = useDispatch();
+  const dispatch = useAppDispatch();
 
   const handleClose = () => {
     dispatch(toggleMainMenu(null));
@@ -29,7 +28,7 @@ const MainMenu = () => {
 
   useEffect(() => {
     if (logoutMeData.isSuccess) {
-      toast.warning(logoutMeData.data.msg, {
+      toast.warning(logoutMeData.data?.msg || logoutMeData.data?.message || "Logged out", {
         position: "top-center",
         autoClose: 2500,
         hideProgressBar: false,
@@ -41,7 +40,7 @@ const MainMenu = () => {
       });
     }
     if (logoutMeData.isError) {
-      toast.error(logoutMeData.error.data.msg, {
+      toast.error(logoutMeData.error?.data?.msg || logoutMeData.error?.message || "Logout failed", {
         position: "top-center",
         autoClose: 2500,
         hideProgressBar: false,
@@ -54,23 +53,14 @@ const MainMenu = () => {
     }
   }, [logoutMeData.isSuccess, logoutMeData.isError]);
 
-  return (
-    <>
-      <Menu
-        anchorEl={anchorE1}
-        open={anchorE1 !== null ? true : false}
-        onClose={handleClose}
-        anchorOrigin={{ vertical: "bottom", horizontal: "right" }}
-        transformOrigin={{ vertical: "top", horizontal: "right" }}
-      >
-        <MenuItem onClick={handleToggleTheme}>Toggle Theme</MenuItem>
-        <Link to={`/profile/threads/${myInfo?._id}`} className="link">
-          <MenuItem>My Profile</MenuItem>
-        </Link>
-        <MenuItem onClick={handleLogout}>Logout</MenuItem>
-      </Menu>
-    </>
-  );
+  if (!anchorE1) return null;
+  return <div className="fixed inset-0 z-50" onClick={handleClose}>
+    <div className="absolute right-4 top-16 w-52 overflow-hidden rounded-2xl border border-gray-200 bg-white p-1.5 text-gray-900 shadow-xl dark:border-white/10 dark:bg-[#202020] dark:text-white" onClick={(event) => event.stopPropagation()}>
+      <button onClick={handleToggleTheme} className="w-full rounded-xl px-4 py-3 text-left text-sm hover:bg-gray-100 dark:hover:bg-white/10">Toggle theme</button>
+      <Link to={`/profile/threads/${myInfo?._id}`} onClick={handleClose} className="block rounded-xl px-4 py-3 text-sm hover:bg-gray-100 dark:hover:bg-white/10">My profile</Link>
+      <button onClick={handleLogout} className="w-full rounded-xl px-4 py-3 text-left text-sm text-red-600 hover:bg-red-50 dark:hover:bg-red-500/10">Log out</button>
+    </div>
+  </div>;
 };
 
 export default MainMenu;

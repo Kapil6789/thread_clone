@@ -1,5 +1,4 @@
-import { Box } from "@mui/material";
-import { useSelector } from "react-redux";
+import { useAppState } from "./context/AppContext.jsx";
 import { BrowserRouter, Route, Routes } from "react-router-dom";
 import Error from "./pages/Error";
 import Home from "./pages/protected/Home";
@@ -11,16 +10,15 @@ import ProtectedLayout from "./pages/Protected/ProtectedLayout";
 import Search from "./pages/Protected/Search";
 import Register from "./pages/Register";
 import SinglePost from "./pages/protected/SinglePost";
-import { useMyInfoQuery } from "./redux/service.js";
+import LikedPosts from "./pages/protected/LikedPosts";
+import { useMyInfoQuery } from "./api.js";
 
 const App = () => {
-  const { darkMode } = useSelector((state) => state.service);
-  const { data, isError } = useMyInfoQuery();
+  const { darkMode, myInfo } = useAppState();
+  const { data } = useMyInfoQuery();
+  const userId = myInfo?.id ?? myInfo?._id ?? data?.me?.id ?? data?.me?._id;
 
-console.log(data);
-console.log(isError)
-
-if (isError || !data) {
+if (!userId) {
   return (
     <BrowserRouter>
       <Routes>
@@ -33,23 +31,24 @@ if (isError || !data) {
 
   return (
     <>
-      <Box minHeight={"100vh"} className={darkMode ? "mode" : ""}>
+      <div className={`min-h-screen ${darkMode ? "bg-[#121212] text-gray-100" : "bg-white text-gray-900"}`}>
         <BrowserRouter>
           <Routes>
-            <Route exact path="/" element={<ProtectedLayout />}>
-              <Route exact path="" element={<Home />} />
-              <Route exact path="post/:id" element={<SinglePost />} />
-              <Route exact path="search" element={<Search />} />
-              <Route exact path="profile" element={<ProfileLayout />}>
-                <Route exact path="threads/:id" element={<Threads />} />
-                <Route exact path="replies/:id" element={<Replies />} />
-                <Route exact path="reposts/:id" element={<Repost />} />
+            <Route path="/" element={<ProtectedLayout />}>
+              <Route index element={<Home />} />
+              <Route path="post/:id" element={<SinglePost />} />
+              <Route path="search" element={<Search />} />
+              <Route path="likes" element={<LikedPosts />} />
+              <Route path="profile" element={<ProfileLayout />}>
+                <Route path="threads/:id" element={<Threads />} />
+                <Route path="replies/:id" element={<Replies />} />
+                <Route path="reposts/:id" element={<Repost />} />
               </Route>
             </Route>
             <Route exact path="*" element={<Error />} />
           </Routes>
         </BrowserRouter>
-      </Box>
+      </div>
     </>
   );
 };

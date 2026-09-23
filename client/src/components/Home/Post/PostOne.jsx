@@ -1,15 +1,6 @@
-import {
-  Avatar,
-  AvatarGroup,
-  Badge,
-  Stack,
-  Stepper,
-  useMediaQuery,
-} from "@mui/material";
 import { Link } from "react-router-dom";
 
 const PostOne = ({ e }) => {
-  const _700 = useMediaQuery("(min-width:700px)");
 
   // derive safe fields
   const adminId = e?.admin?.id ?? e?.admin?._id ?? e?.adminId ?? "";
@@ -23,83 +14,21 @@ const PostOne = ({ e }) => {
 
   return (
     <>
-      <Stack
-        flexDirection={"column"}
-        alignItems={"center"}
-        justifyContent={"space-between"}
-      >
-        <Link to={profileLink}>
-          <Badge
-            overlap="circular"
-            anchorOrigin={{ vertical: "bottom", horizontal: "right" }}
-            badgeContent={
-              <Avatar
-                alt="+"
-                src=""
-                sx={{
-                  width: _700 ? 20 : 14,
-                  height: _700 ? 20 : 14,
-                  bgcolor: "green",
-                  position: _700 ? "relative" : "initial",
-                  right: _700 ? 4 : 0,
-                  bottom: _700 ? 4 : 0,
-                }}
-              >
-                {" "}
-                +{" "}
-              </Avatar>
-            }
-          >
-            <Avatar
-              alt={adminUsername}
-              src={adminProfilePic}
-              sx={{ width: _700 ? 40 : 32, height: _700 ? 40 : 32 }}
-            />
-          </Badge>
+      <div className="flex min-h-28 w-11 shrink-0 flex-col items-center">
+        <Link to={profileLink} className="relative block">
+          <img alt={adminUsername} src={adminProfilePic || "/image.png"} className="h-10 w-10 rounded-full object-cover" />
+          <span className="absolute -bottom-1 -right-1 grid h-4 w-4 place-items-center rounded-full bg-emerald-500 text-[11px] font-bold text-white">+</span>
         </Link>
-        <Stack
-          flexDirection={"column"}
-          alignItems={"center"}
-          gap={2}
-          height={"100%"}
-        >
-          <Stepper
-            orientation={"vertical"}
-            activeStep={0}
-            sx={{
-              border: "0.1rem solid gray",
-              width: "0px",
-              height: "100%",
-            }}
-          ></Stepper>
-
+        <span className="my-2 min-h-6 flex-1 border-l border-gray-300 dark:border-white/20" />
           {comments.length > 0 ? (
-            <AvatarGroup
-              total={comments.length}
-              sx={{
-                "& .MuiAvatar-root": {
-                  width: _700 ? 24 : 16,
-                  height: _700 ? 24 : 16,
-                  fontSize: _700 ? 12 : 8,
-                },
-              }}
-            >
-              <Avatar
-                src={firstAuthor?.profilePic ?? ""}
-                alt={firstAuthor?.username ?? firstAuthor?.userName ?? ""} // fixed fallback
-              />
-              {comments.length > 1 ? (
-                <Avatar
-                  src={secondAuthor?.profilePic ?? ""}
-                  alt={secondAuthor?.username ?? secondAuthor?.userName ?? ""} // fixed fallback
-                />
-              ) : null}
-            </AvatarGroup>
+            <div className="flex -space-x-2" aria-label={`${comments.length} comments`}>
+              <img src={firstAuthor?.profilePic || "/image.png"} alt="" className="h-6 w-6 rounded-full border-2 border-white object-cover dark:border-[#121212]" />
+              {comments.length > 1 && <img src={secondAuthor?.profilePic || "/image.png"} alt="" className="h-6 w-6 rounded-full border-2 border-white object-cover dark:border-[#121212]" />}
+            </div>
           ) : (
             ""
           )}
-        </Stack>
-      </Stack>
+      </div>
     </>
   );
 };

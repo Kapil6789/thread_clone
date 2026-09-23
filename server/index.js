@@ -1,3 +1,4 @@
+import "dotenv/config"
 import express from "express"
 import userRouter from "./routes/user.js"
 import postRouter from "./routes/post.js"
@@ -24,8 +25,24 @@ import jwt from "jsonwebtoken"
 
 const app=express()
 
+const allowedOrigins = new Set(
+    (process.env.CLIENT_ORIGINS || process.env.CLIENT_ORIGIN || "")
+        .split(",")
+        .map((origin) => origin.trim())
+        .filter(Boolean)
+)
+
 app.use(cors({
-    origin:"http://localhost:5173",
+    origin(origin, callback) {
+        const isLocalDevelopmentOrigin = process.env.NODE_ENV !== "production"
+            && /^http:\/\/(localhost|127\.0\.0\.1):\d+$/.test(origin || "")
+
+        if (!origin || allowedOrigins.has(origin) || isLocalDevelopmentOrigin) {
+            return callback(null, true)
+        }
+
+        return callback(new Error(`Origin ${origin} is not allowed by CORS`))
+    },
     credentials:true
 }))
 app.use(cookieParser())

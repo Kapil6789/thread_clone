@@ -1,29 +1,18 @@
-import {
-  Avatar,
-  Menu,
-  MenuItem,
-  Stack,
-  Typography,
-  useMediaQuery,
-  TextField,
-  IconButton,
-  Box,
-} from "@mui/material";
 import { useEffect, useState } from "react";
 import { IoIosMore } from "react-icons/io";
 import { IoSend } from "react-icons/io5";
-import { useSelector } from "react-redux";
-import {useDeleteCommentMutation,useSinglePostQuery,useAddCommentMutation} from "../../../redux/service.js";
+import { useAppState } from "../../../context/AppContext.jsx";
+import {useDeleteCommentMutation,useAddCommentMutation} from "../../../api.js";
 import { Bounce, toast } from "react-toastify";
+import formatRelativeTime from "../../../utils/formatRelativeTime.js";
 
 const Comments = ({ e, postId, showAddComment = false, onRefresh }) => {
-  const { darkMode, myInfo } = useSelector((state) => state.service);
+  const { darkMode, myInfo } = useAppState();
 
   const [anchorEl, setAnchorEl] = useState(null);
   const [isAdmin, setIsAdmin] = useState(false);
   const [commentText, setCommentText] = useState("");
 
-  const _700 = useMediaQuery("(min-width:700px)");
 
   const [deleteComment, deleteCommentData] = useDeleteCommentMutation();
   const [addComment, addCommentData] = useAddCommentMutation();
@@ -48,33 +37,14 @@ const Comments = ({ e, postId, showAddComment = false, onRefresh }) => {
     }
   };
 
-  const handleAddComment = async () => {
-    console.log("DEBUG - handleAddComment called with:", { 
-      commentText: commentText.trim(), 
-      postId: postId,
-    });
-    
-    if (!commentText.trim() || !postId || postId === 'undefined') {
-      console.log("Missing comment text or invalid postId:", { commentText, postId });
-      return;
-    }
-    
-    console.log("Adding comment:", { postId, text: commentText }); // Debug log
-    
-    try {
-      // Structure the data to match the API endpoint expectation
-      // The mutation should use postId as a URL parameter, not in the body
-      const result = await addComment({
-        postId: postId, // This should be used as URL parameter
-        body: { text: commentText } // This should be the request body
-      });
-      
-      console.log("Comment result:", result); // Debug log
-      
+  const handleAddComment = async (event) => {
+    event.preventDefault();
+    const text = commentText.trim();
+    if (!text || !postId || postId === "undefined" || addCommentData.isLoading) return;
+    const result = await addComment({ postId, text });
+    if (result) {
       setCommentText("");
-     
-    } catch (error) {
-      console.error("Add comment error:", error);
+      onRefresh?.();
     }
   };
 
@@ -94,7 +64,7 @@ const Comments = ({ e, postId, showAddComment = false, onRefresh }) => {
 
   useEffect(() => {
     if (deleteCommentData.isSuccess) {
-      toast.success(deleteCommentData.data.msg, {
+      toast.success(deleteCommentData.data?.msg || "Comment deleted", {
         position: "top-center",
         autoClose: 2500,
         hideProgressBar: false,
@@ -106,7 +76,7 @@ const Comments = ({ e, postId, showAddComment = false, onRefresh }) => {
       });
     }
     if (deleteCommentData.isError) {
-      toast.error(deleteCommentData.error.data.msg, {
+      toast.error(deleteCommentData.error?.data?.msg || deleteCommentData.error?.message || "Comment deletion failed", {
         position: "top-center",
         autoClose: 2500,
         hideProgressBar: false,
@@ -133,7 +103,7 @@ const Comments = ({ e, postId, showAddComment = false, onRefresh }) => {
       });
     }
     if (addCommentData.isError) {
-      toast.error(addCommentData.error?.data?.msg || "Failed to add comment", {
+      toast.error(addCommentData.error?.data?.msg || addCommentData.error?.data?.err || addCommentData.error?.data?.error || addCommentData.error?.data?.message || "Failed to add comment", {
         position: "top-center",
         autoClose: 2500,
         hideProgressBar: false,
@@ -151,114 +121,22 @@ const Comments = ({ e, postId, showAddComment = false, onRefresh }) => {
   return (
     <div>
       {/* Existing comment display */}
-      {e && (
-        <Stack
-          flexDirection={"row"}
-          justifyContent={"space-between"}
-          px={2}
-          pb={4}
-          borderBottom={"1px solid gray"}
-          mx={"auto"}
-          width={"90%"}
-        >
-          <Stack flexDirection={"row"} gap={_700 ? 2 : 1}>
-            <Avatar
-              src={e?.author?.profilePic || ""}
-              alt={e?.author?.userName || e?.author?.username || ""}
-            />
-            <Stack flexDirection={"column"}>
-              <Typography variant="h6" fontWeight={"bold"} fontSize={"0.9rem"}>
-                {e?.author?.userName || e?.author?.username || ""}
-              </Typography>
-              <Typography variant="subtitle2" fontSize={"0.9rem"}>
-                {e?.text || ""}
-              </Typography>
-            </Stack>
-          </Stack>
-          <Stack
-            flexDirection={"row"}
-            gap={1}
-            alignItems={"center"}
-            color={darkMode ? "white" : "GrayText"}
-            fontSize={"0.9rem"}
-          >
-            <p>24min</p>
-            {isAdmin && (
-              <IconButton
-                size="small"
-                onClick={(event) => setAnchorEl(event.currentTarget)}
-                sx={{ 
-                  color: darkMode ? "white" : "GrayText",
-                  padding: 0.5,
-                  '&:hover': {
-                    backgroundColor: darkMode ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.1)'
-                  }
-                }}
-              >
-                <IoIosMore size={_700 ? 28 : 20} />
-              </IconButton>
-            )}
-          </Stack>
-        </Stack>
-      )}
+      {e && <article className="mx-auto flex w-[95%] justify-between gap-3 border-b border-gray-200 px-3 py-4 dark:border-white/10">
+        <div className="flex min-w-0 gap-3"><img src={e?.author?.profilePic || "/image.png"} alt="" className="h-9 w-9 shrink-0 rounded-full object-cover" /><div className="min-w-0"><p className="text-sm font-semibold">{e?.author?.userName || e?.author?.username || ""}</p><p className="mt-1 whitespace-pre-wrap break-words text-sm">{e?.text || ""}</p></div></div>
+        <div className="flex shrink-0 items-start gap-2 text-xs text-gray-500"><time dateTime={e?.createdAt || undefined} title={e?.createdAt ? new Date(e.createdAt).toLocaleString() : undefined}>{formatRelativeTime(e?.createdAt)}</time>{isAdmin && <button aria-label="Comment options" onClick={(event) => setAnchorEl(event.currentTarget)} className="rounded-full p-1 hover:bg-gray-100 dark:hover:bg-white/10"><IoIosMore size={20} /></button>}</div>
+      </article>}
 
       {/* Add comment input - show when showAddComment prop is true and postId is valid */}
       {showAddComment && postId && postId !== 'undefined' && postId !== undefined && postId !== null && (
-        <Box px={2} py={2} width={"90%"} mx={"auto"}>
-          <Stack flexDirection={"row"} gap={2} alignItems={"center"}>
-            <Avatar
-              src={myInfo?.profilePic || ""}
-              alt={myInfo?.userName || myInfo?.username || ""}
-              sx={{ width: 32, height: 32 }}
-            />
-            <TextField
-              fullWidth
-              variant="outlined"
-              placeholder="Write a comment..."
-              value={commentText}
-              onChange={(event) => setCommentText(event.target.value)}
-              size="small"
-              onKeyDown={(event) => {
-                if (event.key === 'Enter') {
-                  event.preventDefault();
-                  console.log("Enter pressed, postId:", postId); // Debug log
-                  handleAddComment();
-                }
-              }}
-              sx={{
-                '& .MuiOutlinedInput-root': {
-                  borderRadius: '20px',
-                }
-              }}
-            />
-            <IconButton 
-              onClick={handleAddComment}
-              disabled={!commentText.trim() || addCommentData.isLoading || !postId || postId === 'undefined'}
-              color="primary"
-              sx={{ 
-                bgcolor: (commentText.trim() && postId && postId !== 'undefined') ? 'primary.main' : 'grey.300',
-                color: (commentText.trim() && postId && postId !== 'undefined') ? 'white' : 'grey.600',
-                '&:hover': {
-                  bgcolor: (commentText.trim() && postId && postId !== 'undefined') ? 'primary.dark' : 'grey.400',
-                }
-              }}
-            >
-              <IoSend />
-            </IconButton>
-          </Stack>
-        </Box>
+        <form className="mx-auto flex w-[95%] items-center gap-2 px-3 py-4" onSubmit={handleAddComment}>
+          <img src={myInfo?.profilePic || "/image.png"} alt="" className="h-8 w-8 rounded-full object-cover" />
+          <input className="min-w-0 flex-1 rounded-full border border-gray-200 bg-transparent px-4 py-2.5 text-sm outline-none focus:border-gray-400 dark:border-white/15" placeholder="Write a comment..." value={commentText} onChange={(event) => setCommentText(event.target.value)} />
+          <button type="submit" disabled={!commentText.trim() || addCommentData.isLoading} aria-label="Send comment" className="rounded-full bg-black p-2.5 text-white disabled:opacity-40 dark:bg-white dark:text-black"><IoSend /></button>
+        </form>
       )}
 
       {/* Delete Menu */}
-      <Menu
-        anchorEl={anchorEl}
-        open={Boolean(anchorEl)}
-        onClose={handleClose}
-        anchorOrigin={{ vertical: "bottom", horizontal: "right" }}
-        transformOrigin={{ vertical: "top", horizontal: "right" }}
-      >
-        <MenuItem onClick={handleDeleteComment}>Delete</MenuItem>
-      </Menu>
+      {anchorEl && <div className="fixed inset-0 z-40" onClick={handleClose}><button onClick={handleDeleteComment} className="absolute right-6 top-24 rounded-xl border border-gray-200 bg-white px-5 py-3 text-sm text-red-600 shadow-xl dark:border-white/10 dark:bg-[#202020]">Delete comment</button></div>}
     </div>
   );
 };

@@ -1,25 +1,20 @@
-import { Stack, Typography, useMediaQuery } from "@mui/material";
 import { FaRegHeart, FaRegComment, FaRetweet, FaHeart } from "react-icons/fa6";
 import { IoMdSend } from "react-icons/io";
-import { useSelector } from "react-redux";
+import { useAppState } from "../../../context/AppContext.jsx";
 import { Link } from "react-router-dom";
-import { useLikePostMutation,useRepostMutation } from "../../../redux/service.js";
+import { useLikePostMutation,useRepostMutation } from "../../../api.js";
 
 import { useEffect, useState } from "react";
 import { Bounce, toast } from "react-toastify";
 
 const PostTwo = ({ e }) => {
-  const { darkMode, myInfo } = useSelector((state) => state.service);
+  const { darkMode, myInfo } = useAppState();
 
-  const [likePost] = useLikePostMutation();
+  const [likePost, likePostData] = useLikePostMutation();
   const [repost, repostData] = useRepostMutation();
 
   const [isLiked, setIsLiked] = useState(false);
 
-  const _300 = useMediaQuery("(min-width:300px)");
-  const _400 = useMediaQuery("(min-width:400px)");
-  const _500 = useMediaQuery("(min-width:500px)");
-  const _700 = useMediaQuery("(min-width:700px)");
 
   // derive safe values
   const postId = e?.id ?? e?._id ?? null;
@@ -27,7 +22,10 @@ const PostTwo = ({ e }) => {
 
   const handleLike = async () => {
     if (!postId) return;
-    await likePost(postId);
+    const wasLiked = isLiked;
+    setIsLiked(!wasLiked);
+    const result = await likePost(postId);
+    if (!result) setIsLiked(wasLiked);
   };
 
   const checkIsLiked = () => {
@@ -43,7 +41,7 @@ const PostTwo = ({ e }) => {
         like?.userId ??
         like?.id ??
         like?._id;
-      return likerId === myUserId;
+      return likerId != null && myUserId != null && String(likerId) === String(myUserId);
     });
     setIsLiked(!!liked);
   };
@@ -58,8 +56,25 @@ const PostTwo = ({ e }) => {
   }, [e, myInfo]);
 
   useEffect(() => {
+    if (likePostData.isError) {
+      const errorMessage = likePostData.error?.data?.msg
+        || likePostData.error?.data?.error
+        || likePostData.error?.data?.err
+        || likePostData.error?.data?.message
+        || likePostData.error?.message
+        || (likePostData.error?.status ? `Like request failed (HTTP ${likePostData.error.status})` : "Could not reach the server. Check that the server is running and try again.");
+      toast.error(errorMessage, {
+        position: "top-center",
+        autoClose: 3000,
+        theme: "colored",
+        transition: Bounce,
+      });
+    }
+  }, [likePostData.isError, likePostData.error]);
+
+  useEffect(() => {
     if (repostData.isSuccess) {
-      toast.success(repostData.data.msg, {
+      toast.success(repostData.data?.msg || "Reposted", {
         position: "top-center",
         autoClose: 2500,
         hideProgressBar: false,
@@ -71,7 +86,7 @@ const PostTwo = ({ e }) => {
       });
     }
     if (repostData.isError) {
-      toast.success(repostData.error.data.msg, {
+      toast.error(repostData.error?.data?.msg || repostData.error?.message || "Repost failed", {
         position: "top-center",
         autoClose: 2500,
         hideProgressBar: false,
@@ -85,104 +100,17 @@ const PostTwo = ({ e }) => {
   }, [repostData.isSuccess, repostData.isError]);
 
   return (
-    <>
-      <Stack flexDirection={"column"} justifyContent={"space-between"}>
-        <Stack flexDirection={"column"} gap={2}>
-          <Stack flexDirection={"column"}>
-            <Typography
-              variant="h6"
-              fontSize={_300 ? "1rem" : "0.8rem"}
-              fontWeight={"bold"}
-            >
-              {adminUsername}
-            </Typography>
-            <Link to={`/post/${postId ?? ""}`} className="link">
-              <Typography
-                variant="h5"
-                fontSize={
-                  _700 ? "1.2rem" : _400 ? "1rem" : _300 ? "0.9rem" : "0.8rem"
-                }
-                className={darkMode ? "mode" : ""}
-              >
-                {e ? e.text : ""}
-              </Typography>
-            </Link>
-          </Stack>
-          {e ? (
-            e.media ? (
-              <img
-                src={e?.media}
-                alt={e?.media}
-                loading="lazy"
-                width={
-                  _700
-                    ? "400px"
-                    : _500
-                    ? "350px"
-                    : _400
-                    ? "250px"
-                    : _300
-                    ? "180px"
-                    : "150px"
-                }
-                height={"auto"}
-              />
-            ) : null
-          ) : null}
-        </Stack>
-        <Stack flexDirection={"column"} gap={1}>
-          <Stack flexDirection={"row"} gap={2} m={1}>
-            {isLiked ? (
-              <FaHeart size={_700 ? 32 : _300 ? 28 : 24} onClick={handleLike} />
-            ) : (
-              <FaRegHeart
-                size={_700 ? 32 : _300 ? 28 : 24}
-                onClick={handleLike}
-              />
-            )}
-
-            <Link to={`/post/${postId ?? ""}#comment`} className="link">
-              <FaRegComment size={_700 ? 32 : _300 ? 28 : 24} />
-            </Link>
-            <FaRetweet
-              size={_700 ? 32 : _300 ? 28 : 24}
-              onClick={handleRepost}
-            />
-            <IoMdSend size={_700 ? 32 : _300 ? 28 : 24} />
-          </Stack>
-          <Stack
-            flexDirection={"row"}
-            gap={1}
-            position={"relative"}
-            top={-3}
-            left={4}
-          >
-            {e?.likes?.length > 0 ? (
-              <Typography
-                variant="caption"
-                color={darkMode ? "white" : "GrayText"}
-                fontSize={_700 ? "1.1rem" : "1rem"}
-              >
-                {e.likes.length} likes .
-              </Typography>
-            ) : (
-              ""
-            )}
-            {e?.comments?.length > 0 ? (
-              <Typography
-                variant="caption"
-                color={darkMode ? "white" : "GrayText"}
-                fontSize={_700 ? "1.1rem" : "1rem"}
-              >
-                {e.comments.length} comment{" "}
-              </Typography>
-            ) : (
-              ""
-            )}
-          </Stack>
-        </Stack>
-      </Stack>
-    </>
+    <div className="flex min-w-0 flex-1 flex-col justify-between">
+      <div className="flex flex-col gap-3">
+        <div><p className="text-sm font-semibold">{adminUsername}</p><Link to={`/post/${postId ?? ""}`} className="text-inherit no-underline"><p className="mt-1 whitespace-pre-wrap break-words text-[0.95rem] leading-relaxed">{e?.text || ""}</p></Link></div>
+        {e?.media && <img src={e.media} alt="Post attachment" loading="lazy" className="max-h-[32rem] w-full max-w-xl rounded-2xl object-cover" />}
+      </div>
+      <div className="mt-4 flex flex-col gap-1"><div className="flex items-center gap-5 py-1 text-gray-600 dark:text-gray-300">
+        {isLiked ? <button type="button" aria-label="Unlike" aria-pressed="true" disabled={likePostData.isLoading} onClick={handleLike} className="text-rose-500 disabled:opacity-50"><FaHeart size={22} /></button> : <button type="button" aria-label="Like" aria-pressed="false" disabled={likePostData.isLoading} onClick={handleLike} className="hover:text-rose-500 disabled:opacity-50"><FaRegHeart size={22} /></button>}
+        <Link to={`/post/${postId ?? ""}#comment`} className="text-inherit no-underline"><FaRegComment size={22} /></Link>
+        <button aria-label="Repost" onClick={handleRepost} className="hover:text-emerald-600"><FaRetweet size={22} /></button><IoMdSend size={22} />
+      </div><p className="text-xs text-gray-500">{e?.likes?.length || 0} likes · {e?.comments?.length || 0} comments</p></div>
+    </div>
   );
 };
 export default PostTwo;
