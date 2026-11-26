@@ -2,7 +2,10 @@ import { useCallback, useEffect, useState } from "react";
 import { useAppDispatch } from "./context/AppContext";
 import { addMyInfo, addSingle, addToAllPost, addToSearchedUsers, addUser, deleteThePost } from "./context/AppContext";
 
-const API_URL = (import.meta.env.VITE_API_URL || "http://localhost:5000/api/v1").replace(/\/+$/, "");
+const DEFAULT_API_URL = import.meta.env.PROD
+  ? "https://thread-clone-k145.onrender.com/api/v1"
+  : "http://localhost:5000/api/v1";
+const API_URL = (import.meta.env.VITE_API_URL || DEFAULT_API_URL).replace(/\/+$/, "");
 
 function getAuthToken() {
   try {
