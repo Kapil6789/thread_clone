@@ -2,15 +2,41 @@ import { useCallback, useEffect, useState } from "react";
 import { useAppDispatch } from "./context/AppContext";
 import { addMyInfo, addSingle, addToAllPost, addToSearchedUsers, addUser, deleteThePost } from "./context/AppContext";
 
-const API_URL = import.meta.env.VITE_API_URL || "http://localhost:5000/api/v1";
+const API_URL = (import.meta.env.VITE_API_URL || "http://localhost:5000/api/v1").replace(/\/+$/, "");
+
+function getAuthToken() {
+  try {
+    return typeof window === "undefined" ? null : window.sessionStorage.getItem("thread_token");
+  } catch {
+    return null;
+  }
+}
+
+function storeAuthToken(token) {
+  try {
+    if (typeof window !== "undefined") window.sessionStorage.setItem("thread_token", token);
+  } catch {
+    // The HttpOnly cookie remains available where browser storage is disabled.
+  }
+}
+
+function clearAuthToken() {
+  try {
+    if (typeof window !== "undefined") window.sessionStorage.removeItem("thread_token");
+  } catch {
+    // Ignore unavailable browser storage.
+  }
+}
 
 async function request(path, options = {}) {
+  const token = getAuthToken();
+  const authHeaders = token ? { Authorization: `Bearer ${token}` } : {};
   const response = await fetch(`${API_URL}${path}`, {
     credentials: "include",
     ...options,
     headers: options.body instanceof FormData
-      ? options.headers
-      : { "Content-Type": "application/json", ...options.headers },
+      ? { ...authHeaders, ...options.headers }
+      : { "Content-Type": "application/json", ...authHeaders, ...options.headers },
   });
   const responseText = await response.text();
   let data = {};
@@ -67,6 +93,11 @@ function useMutation(pathFor, method, options = {}) {
         method,
         ...(body === undefined ? {} : { body: body instanceof FormData ? body : JSON.stringify(body) }),
       });
+      if (data?.token) storeAuthToken(data.token);
+      if (path === "/user/logout") {
+        clearAuthToken();
+        dispatch(addMyInfo({}));
+      }
       options.onSuccess?.(dispatch, data, arg);
       window.dispatchEvent(new Event("app:data-changed"));
       const success = { data, isLoading: false, isSuccess: true, isError: false };
@@ -104,7 +135,7 @@ export const useAllPostQuery = (page) => useQuery(`/post?page=${page}`, (dispatc
 export const useListPostsQuery = useAllPostQuery;
 export const useSinglePostQuery = (id) => useQuery(id ? `/post/${id}` : null, (dispatch, data) => dispatch(addSingle(data)), Boolean(id));
 
-export const useSigninMutation = () => useMutation(() => "/user/signin", "POST", {
+export const useSignupMutation = () => useMutation(() => "/user/signup", "POST", {
   onSuccess: (dispatch, data) => dispatch(addMyInfo(data)),
 });
 export const useLoginMutation = () => useMutation(
