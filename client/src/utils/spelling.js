@@ -1,6 +1,6 @@
 import nspell from "nspell";
-import englishAffUrl from "../../node_modules/dictionary-en/index.aff?url";
-import englishDicUrl from "../../node_modules/dictionary-en/index.dic?url";
+import englishAffUrl from "@dictionary-en-assets/index.aff?url";
+import englishDicUrl from "@dictionary-en-assets/index.dic?url";
 
 let spellCheckerPromise;
 const commonSuggestions = new Map([
