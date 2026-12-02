@@ -55,6 +55,8 @@ app.use("/api/v1/user",userRouter)
 app.use("/api/v1/post",postRouter)
 app.use("/api/v1/comments",commentRouter)
 
-app.listen(5000,()=>{
+const port = Number(process.env.PORT) || 5000
+
+app.listen(port,()=>{
     console.log("server is running")
 })

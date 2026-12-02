@@ -27,12 +27,12 @@ const signUpUser = async (req, res) => {
 
     const userExist = await prisma.user.findUnique({ where: { username } });
     if (userExist) {
-      return res.status(400).json({ msg: "User already registered! Please login" });
+      return res.status(409).json({ msg: "User already registered! Please login" });
     }
     // ensure email is not already registered (use findFirst to avoid requiring unique constraint)
     const emailExist = await prisma.user.findFirst({ where: { email } });
     if (emailExist) {
-      return res.status(400).json({ msg: "Email already registered! Please login" });
+      return res.status(409).json({ msg: "Email already registered! Please login" });
     }
 
     const hashedPassword = await bcrypt.hash(String(password), 10);
@@ -410,7 +410,7 @@ const searchUser = async (req, res) => {
 const myInfo = async (req, res, next) => {
   try {
     if (!req.user || !req.user.id) {
-      return res.status(401).json({ msg: "Unauthorized: User ID missing" });
+      return res.status(200).json({ me: null });
     }
 
     const user = await prisma.user.findUnique({

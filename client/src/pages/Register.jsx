@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useLoginMutation, useSigninMutation } from "../api.js";
+import { useLoginMutation, useSignupMutation } from "../api.js";
 import { Bounce, toast } from "react-toastify";
 
 const toastOptions = {
@@ -15,34 +15,34 @@ const toastOptions = {
 const inputClass = "w-full rounded-2xl border border-violet-100 bg-white px-4 py-3.5 text-sm text-slate-900 shadow-sm outline-none transition placeholder:text-slate-400 focus:border-violet-500 focus:ring-4 focus:ring-violet-100";
 
 const Register = () => {
-  const [signinUser, signinUserData] = useSigninMutation();
+  const [signupUser, signupUserData] = useSignupMutation();
   const [loginUser, loginUserData] = useLoginMutation();
   const [login, setLogin] = useState(false);
   const [username, setUserName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const isLoading = signinUserData.isLoading || loginUserData.isLoading;
+  const isLoading = signupUserData.isLoading || loginUserData.isLoading;
 
   const handleSubmit = async (event) => {
     event.preventDefault();
     if (login) {
       await loginUser({ username, password });
     } else {
-      await signinUser({ username, email, password });
+      await signupUser({ username, email, password });
     }
   };
 
   useEffect(() => {
-    if (signinUserData.isSuccess) {
-      toast.success(signinUserData.data?.msg || "Your account is ready", toastOptions);
+    if (signupUserData.isSuccess) {
+      toast.success(signupUserData.data?.msg || "Your account is ready", toastOptions);
     }
-    if (signinUserData.isError) {
-      const message = [signinUserData.error?.data?.msg, signinUserData.error?.data?.err]
+    if (signupUserData.isError) {
+      const message = [signupUserData.error?.data?.msg, signupUserData.error?.data?.err]
         .filter(Boolean)
         .join(": ");
-      toast.error(message || signinUserData.error?.message || "Signup failed", toastOptions);
+      toast.error(message || signupUserData.error?.message || "Signup failed", toastOptions);
     }
-  }, [signinUserData.isSuccess, signinUserData.isError]);
+  }, [signupUserData.isSuccess, signupUserData.isError]);
 
   useEffect(() => {
     if (loginUserData.isSuccess) {
