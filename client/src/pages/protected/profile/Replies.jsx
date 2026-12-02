@@ -1,5 +1,6 @@
 import { useAppState } from "../../../context/AppContext.jsx";
 import Comments from "../../../components/Home/Post/Comments";
+import EmptyState from "../../../components/common/EmptyState.jsx";
 
 const Replies = () => {
   const { user } = useAppState();
@@ -13,7 +14,7 @@ const Replies = () => {
                 return <Comments key={e._id} e={e} postId={e.post} />;
               })
             ) : (
-              <p className="py-12 text-center text-sm text-gray-500">No replies yet</p>
+              <EmptyState icon="↩" title="No replies yet" description="Join a conversation and your replies will show up here." />
             )
           ) : null
         ) : null}

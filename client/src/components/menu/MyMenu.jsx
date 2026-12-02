@@ -49,8 +49,9 @@ const MyMenu = () => {
 
   if (!anchorE2) return null;
   return <div className="fixed inset-0 z-50" onClick={handleClose}>
-    <div className="absolute right-4 top-24 w-44 rounded-2xl border border-gray-200 bg-white p-1.5 text-gray-900 shadow-xl dark:border-white/10 dark:bg-[#202020] dark:text-white" onClick={(event) => event.stopPropagation()}>
-      <button onClick={handleDeletePost} className="w-full rounded-xl px-4 py-3 text-left text-sm text-red-600 hover:bg-red-50 dark:hover:bg-red-500/10">Delete post</button>
+    <div className="absolute right-4 top-24 w-48 rounded-3xl border border-violet-100 bg-white/95 p-2 text-gray-900 shadow-2xl shadow-violet-950/15 backdrop-blur dark:border-white/10 dark:bg-[#17131d]/95 dark:text-white" onClick={(event) => event.stopPropagation()}>
+      <p className="px-3 pb-1 pt-1 text-[10px] font-bold uppercase tracking-[0.18em] text-violet-500">Post options</p>
+      <button onClick={handleDeletePost} className="w-full rounded-2xl px-3 py-3 text-left text-sm font-semibold text-red-600 transition hover:bg-red-50 dark:text-red-300 dark:hover:bg-red-500/10">Delete post</button>
     </div>
   </div>;
 };

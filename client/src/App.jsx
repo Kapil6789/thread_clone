@@ -15,8 +15,8 @@ import { useMyInfoQuery } from "./api.js";
 
 const App = () => {
   const { darkMode, myInfo } = useAppState();
-  const { data } = useMyInfoQuery();
-  const userId = myInfo?.id ?? myInfo?._id ?? data?.me?.id ?? data?.me?._id;
+  useMyInfoQuery();
+  const userId = myInfo?.id ?? myInfo?._id;
 
 if (!userId) {
   return (
@@ -31,7 +31,7 @@ if (!userId) {
 
   return (
     <>
-      <div className={`min-h-screen ${darkMode ? "bg-[#121212] text-gray-100" : "bg-white text-gray-900"}`}>
+      <div className={`min-h-screen transition-colors duration-300 ${darkMode ? "dark bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-violet-950/30 via-[#100d16] to-violet-950/20 text-gray-100" : "bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-violet-100/70 via-[#fcfbff] to-violet-50 text-slate-900"}`}>
         <BrowserRouter>
           <Routes>
             <Route path="/" element={<ProtectedLayout />}>
@@ -39,10 +39,16 @@ if (!userId) {
               <Route path="post/:id" element={<SinglePost />} />
               <Route path="search" element={<Search />} />
               <Route path="likes" element={<LikedPosts />} />
-              <Route path="profile" element={<ProfileLayout />}>
-                <Route path="threads/:id" element={<Threads />} />
-                <Route path="replies/:id" element={<Replies />} />
-                <Route path="reposts/:id" element={<Repost />} />
+              <Route path="profile">
+                <Route path="threads/:id" element={<ProfileLayout />}>
+                  <Route index element={<Threads />} />
+                </Route>
+                <Route path="replies/:id" element={<ProfileLayout />}>
+                  <Route index element={<Replies />} />
+                </Route>
+                <Route path="reposts/:id" element={<ProfileLayout />}>
+                  <Route index element={<Repost />} />
+                </Route>
               </Route>
             </Route>
             <Route exact path="*" element={<Error />} />

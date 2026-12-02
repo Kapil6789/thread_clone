@@ -14,12 +14,12 @@ const PostOne = ({ e }) => {
 
   return (
     <>
-      <div className="flex min-h-28 w-11 shrink-0 flex-col items-center">
-        <Link to={profileLink} className="relative block">
-          <img alt={adminUsername} src={adminProfilePic || "/image.png"} className="h-10 w-10 rounded-full object-cover" />
-          <span className="absolute -bottom-1 -right-1 grid h-4 w-4 place-items-center rounded-full bg-emerald-500 text-[11px] font-bold text-white">+</span>
+      <div className="flex min-h-28 w-12 shrink-0 flex-col items-center">
+        <Link to={profileLink} aria-label={`View ${adminUsername || "user"} profile`} className="relative block rounded-full bg-gradient-to-br from-violet-500 via-violet-500 to-violet-400 p-[2px] shadow-md shadow-violet-500/15">
+          <img alt={adminUsername} src={adminProfilePic || "/image.png"} className="h-10 w-10 rounded-full border-2 border-white object-cover dark:border-[#17131d]" />
+          <span className="absolute -bottom-1 -right-1 grid h-5 w-5 place-items-center rounded-full border-2 border-white bg-gradient-to-br from-violet-600 to-violet-500 text-[11px] font-bold text-white dark:border-[#17131d]">+</span>
         </Link>
-        <span className="my-2 min-h-6 flex-1 border-l border-gray-300 dark:border-white/20" />
+        <span className="my-2 min-h-6 flex-1 border-l-2 border-dashed border-violet-200 dark:border-violet-500/30" />
           {comments.length > 0 ? (
             <div className="flex -space-x-2" aria-label={`${comments.length} comments`}>
               <img src={firstAuthor?.profilePic || "/image.png"} alt="" className="h-6 w-6 rounded-full border-2 border-white object-cover dark:border-[#121212]" />

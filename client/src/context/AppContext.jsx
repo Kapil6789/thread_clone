@@ -52,6 +52,7 @@ function reducer(state, action) {
     case "toggleMyMenu": return { ...state, anchorE2: action.payload };
     case "toggleColorMode": return { ...state, darkMode: !state.darkMode };
     case "addMyInfo": return { ...state, myInfo: normalizeUser(action.payload?.me || action.payload?.user || action.payload || {}) };
+    case "clearSession": return { ...initialState, darkMode: state.darkMode };
     case "addUser": return { ...state, user: action.payload };
     case "addPostId": return { ...state, postId: typeof action.payload === "object" ? action.payload?._id ?? action.payload?.id ?? null : action.payload };
     case "addToSearchedUsers": return { ...state, searchedUsers: action.payload };

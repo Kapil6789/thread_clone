@@ -1,47 +1,36 @@
 import { FaInstagram } from "react-icons/fa";
-import { Link, Outlet, useParams } from "react-router-dom";
+import { Link, Outlet, useLocation, useParams } from "react-router-dom";
 import { useAppDispatch, useAppState } from "../../../context/AppContext.jsx";
 import { useFollowUserMutation,useUserDetailsQuery } from "../../../api.js";
 import { editProfileModal } from "../../../context/AppContext.jsx";
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import EditProfile from "../../../components/modals/EditProfile";
 import { Bounce, toast } from "react-toastify";
-import { Helmet } from "react-helmet-async";
+import Loading from "../../../components/common/Loading.jsx";
+import EmptyState from "../../../components/common/EmptyState.jsx";
 
 const ProfileLayout = () => {
   const dispatch = useAppDispatch();
   const params = useParams();
+  const location = useLocation();
 
-  const { data } = useUserDetailsQuery(params?.id);
+  const { data, isLoading, isError, error } = useUserDetailsQuery(params?.id);
   const [followUser, followUserData] = useFollowUserMutation();
 
-  const { darkMode, myInfo } = useAppState();
+  const { myInfo } = useAppState();
 
-  const [myAccount, setMyAccount] = useState();
-  const [isFollowing, setIsFollowing] = useState();
-
-
-  const checkIsFollowing = () => {
-    if (data && myInfo) {
-      const isTrue = data.user.followers.filter((e) => e.id === myInfo.id);
-      if (isTrue.length > 0) {
-        setIsFollowing(true);
-        return;
-      }
-      setIsFollowing(false);
-    }
-  };
-
-  const checkIsMyAccount = () => {
-    if (data && myInfo) {
-      const isTrue = data.user._id === myInfo.id;
-      setMyAccount(isTrue);
-    }
-  };
+  const profileUser = data?.user;
+  const myId = myInfo?.id ?? myInfo?._id;
+  const profileId = profileUser?.id ?? profileUser?._id ?? params?.id;
+  const isFollowing = Array.isArray(profileUser?.followers) && profileUser.followers.some((entry) => {
+    const followerId = entry?.follower?.id ?? entry?.followerId ?? entry?.id ?? entry?._id;
+    return myId != null && followerId != null && String(followerId) === String(myId);
+  });
+  const myAccount = myId != null && profileUser?.id != null && String(profileUser.id) === String(myId);
 
   const handleFollow = async () => {
-    if (data) {
-      await followUser(data.user.id);
+    if (profileId) {
+      await followUser(profileId);
     }
   };
 
@@ -76,38 +65,38 @@ const ProfileLayout = () => {
     }
   }, [followUserData.isSuccess, followUserData.isError]);
 
-  useEffect(() => {
-    checkIsFollowing();
-    checkIsMyAccount();
-  }, [data]);
+  if (isLoading) return <Loading />;
+  if (isError || !profileUser) {
+    return <EmptyState eyebrow="Profile" icon="!" title="Profile unavailable" description={error?.data?.msg || "We couldn't load this profile. Please try again."} />;
+  }
 
   return (
     <>
     
-      <section className="mx-auto my-5 w-[min(100%-2rem,50rem)] rounded-3xl border border-gray-200 p-5 dark:border-white/10">
-        <div className="flex items-start justify-between gap-5"><div className="min-w-0"><h1 className="text-2xl font-bold">{data?.user?.username || ""}</h1><p className="mt-1 text-sm text-gray-500">{data?.user?.email || ""}</p><p className="mt-3 text-sm">{data?.user?.bio || ""}</p><span className="mt-4 inline-block rounded-full bg-gray-100 px-3 py-1 text-xs text-gray-600 dark:bg-white/10 dark:text-gray-300">threads.net</span></div><img src={data?.user?.profilePic || "/image.png"} alt={data?.user?.username || "Profile"} className="h-16 w-16 rounded-full object-cover sm:h-20 sm:w-20" /></div>
-        <div className="mt-4 flex items-center gap-2 text-sm text-gray-500"><span>{data?.user?.followers?.length || 0} followers</span><FaInstagram /></div>
+      <section className="mx-auto my-6 w-[min(100%-2rem,50rem)] overflow-hidden rounded-[2rem] border border-violet-100/80 bg-white/90 shadow-xl shadow-violet-950/5 dark:border-white/10 dark:bg-[#17131d]/90">
+        <div aria-hidden="true" className="h-28 bg-gradient-to-r from-violet-700 via-violet-600 to-violet-500 sm:h-36" />
+        <div className="px-5 pb-6 sm:px-7">
+          <div className="-mt-12 flex items-end justify-between gap-3 sm:-mt-14">
+            <span className="rounded-full bg-white p-1.5 shadow-lg dark:bg-[#17131d]"><img src={profileUser.profilePic || "/image.png"} alt={profileUser.username || "Profile"} className="h-20 w-20 rounded-full object-cover sm:h-24 sm:w-24" /></span>
+            <button className="rounded-full bg-gradient-to-r from-violet-600 via-violet-600 to-violet-500 px-5 py-2.5 text-sm font-bold text-white shadow-lg shadow-violet-500/20 transition hover:-translate-y-0.5 hover:shadow-xl disabled:opacity-50" onClick={myAccount ? handleOpenEditModal : handleFollow} disabled={followUserData.isLoading}>{myAccount ? "Edit profile" : followUserData.isLoading ? "Updating..." : isFollowing ? "Following" : "Follow"}</button>
+          </div>
+          <div className="mt-4">
+            <h1 className="text-2xl font-black tracking-tight text-slate-900 dark:text-white">{profileUser.username || ""}</h1>
+            <p className="mt-1 text-sm text-violet-600 dark:text-violet-300">{profileUser.email || ""}</p>
+            <p className="mt-3 max-w-xl text-sm leading-6 text-slate-600 dark:text-slate-300">{profileUser.bio || "Sharing thoughts and connecting with the community."}</p>
+            <div className="mt-4 flex flex-wrap items-center gap-2 text-xs font-semibold text-slate-500 dark:text-slate-400"><span className="rounded-full bg-violet-50 px-3 py-1.5 text-violet-700 dark:bg-violet-500/10 dark:text-violet-200">{profileUser.followers?.length || 0} followers</span><span className="rounded-full bg-violet-50 px-3 py-1.5 text-violet-700 dark:bg-violet-500/10 dark:text-violet-200"><FaInstagram className="inline -mt-0.5" /> <span className="ml-1">On Thread</span></span></div>
+          </div>
+        </div>
       </section>
-      <button className="mx-auto block w-[min(100%-2rem,50rem)] rounded-full border border-gray-300 px-5 py-3 text-sm font-semibold hover:bg-gray-50 dark:border-white/20 dark:hover:bg-white/5" onClick={myAccount ? handleOpenEditModal : handleFollow}>{myAccount ? "Edit profile" : isFollowing ? "Unfollow" : "Follow"}</button>
-      <nav className="mx-auto my-5 flex w-[min(100%-2rem,50rem)] justify-around border-b border-gray-200 pb-3 text-sm font-semibold dark:border-white/10 sm:text-base">
-        <Link
-          to={`/profile/threads/${data?.user.id}`}
-          className="text-inherit no-underline hover:text-gray-500"
-        >
-          Threads
-        </Link>
-        <Link
-          to={`/profile/replies/${data?.user.id}`}
-          className="text-inherit no-underline hover:text-gray-500"
-        >
-          Replies
-        </Link>
-        <Link
-          to={`/profile/reposts/${data?.user.id}`}
-          className="text-inherit no-underline hover:text-gray-500"
-        >
-          Reposts
-        </Link>
+      <nav aria-label="Profile sections" className="mx-auto my-5 flex w-[min(100%-2rem,50rem)] justify-around rounded-2xl border border-violet-100/80 bg-white/75 p-1.5 text-sm font-bold shadow-sm dark:border-white/10 dark:bg-[#17131d]/75 sm:text-base">
+        {[
+          ["Threads", `/profile/threads/${profileId}`],
+          ["Replies", `/profile/replies/${profileId}`],
+          ["Reposts", `/profile/reposts/${profileId}`],
+        ].map(([label, path]) => {
+          const active = location.pathname === path;
+          return <Link key={label} to={path} aria-current={active ? "page" : undefined} className={`rounded-xl px-4 py-2.5 text-inherit no-underline transition ${active ? "bg-gradient-to-r from-violet-600 to-violet-600 text-white shadow-md shadow-violet-500/20" : "hover:bg-violet-50 dark:hover:bg-white/5"}`}>{label}</Link>;
+        })}
       </nav>
       <Outlet />
       <EditProfile />

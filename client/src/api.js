@@ -2,7 +2,19 @@ import { useCallback, useEffect, useState } from "react";
 import { useAppDispatch } from "./context/AppContext";
 import { addMyInfo, addSingle, addToAllPost, addToSearchedUsers, addUser, deleteThePost } from "./context/AppContext";
 
-const API_URL = import.meta.env.VITE_API_URL || "http://localhost:5000/api/v1";
+const configuredApiUrl = import.meta.env.VITE_API_URL;
+const apiUrl = new URL(configuredApiUrl || window.location.origin);
+if (!configuredApiUrl) {
+  apiUrl.port = "5000";
+  apiUrl.pathname = "/api/v1";
+}
+
+const isLocalHost = (hostname) => hostname === "localhost" || hostname === "127.0.0.1";
+if (isLocalHost(window.location.hostname) && isLocalHost(apiUrl.hostname)) {
+  apiUrl.hostname = window.location.hostname;
+}
+
+const API_URL = apiUrl.toString().replace(/\/$/, "");
 
 async function request(path, options = {}) {
   const response = await fetch(`${API_URL}${path}`, {
@@ -115,7 +127,9 @@ export const useLoginMutation = () => useMutation(
     onSuccess: (dispatch, data) => dispatch(addMyInfo(data)),
   }
 );
-export const useLogoutMeMutation = () => useMutation(() => "/user/logout", "POST");
+export const useLogoutMeMutation = () => useMutation(() => "/user/logout", "POST", {
+  onSuccess: (dispatch) => dispatch({ type: "clearSession" }),
+});
 export const useFollowUserMutation = () => useMutation((id) => `/user/follow/${id}`, "PUT", { body: () => undefined });
 export const useUpdateProfileMutation = () => useMutation(() => "/user/update", "PUT");
 export const useAddPostMutation = () => useMutation(() => "/post/addPost", "POST", { onSuccess: (dispatch, data) => dispatch(addSingle(data)) });

@@ -1,13 +1,12 @@
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { FaSearch } from "react-icons/fa";
-import { useAppDispatch, useAppState } from "../../context/AppContext.jsx";
+import { useAppDispatch } from "../../context/AppContext.jsx";
 import { useLazySearchUsersQuery } from "../../api.js";
 import { addToSearchedUsers } from "../../context/AppContext.jsx";
 import { Bounce, toast } from "react-toastify";
 
-const SearchInput = () => {
+const SearchInput = ({ query, onQueryChange }) => {
 
-  const [query, setQuery] = useState("");
   const [triggerSearch, { data, isLoading, error }] = useLazySearchUsersQuery();
 
   const dispatch = useAppDispatch();
@@ -25,7 +24,7 @@ const SearchInput = () => {
   }, [query, triggerSearch, dispatch]);
 
   const handleInputChange = (e) => {
-    setQuery(e.target.value);
+    onQueryChange(e.target.value);
   };
 
   useEffect(() => {
@@ -58,8 +57,11 @@ const SearchInput = () => {
 
   return (
     <>
-      <div className="mx-auto w-[min(100%-2rem,44rem)] py-12">
-        <label className="flex items-center gap-3 rounded-2xl border border-gray-200 bg-gray-50 px-4 py-3.5 focus-within:border-gray-400 dark:border-white/10 dark:bg-white/5"><FaSearch className="shrink-0 text-gray-500" /><input aria-label="Search users" className="w-full bg-transparent text-sm outline-none placeholder:text-gray-500" placeholder="Search people by name or email" value={query} onChange={handleInputChange} /></label>
+      <div className="mx-auto w-[min(100%-2rem,44rem)] py-9 sm:py-12">
+        <p className="inline-flex rounded-full bg-gradient-to-r from-violet-100 to-violet-100 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.18em] text-violet-800 dark:from-violet-500/15 dark:to-violet-500/10 dark:text-violet-200">Discover</p>
+        <h1 className="mt-3 text-3xl font-black tracking-tight text-slate-900 dark:text-white sm:text-4xl">Find your people</h1>
+        <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">Search the community and start a conversation.</p>
+        <label className="mt-6 flex items-center gap-3 rounded-2xl border border-violet-100 bg-white/90 px-4 py-4 shadow-lg shadow-violet-950/5 transition focus-within:border-violet-300 focus-within:ring-4 focus-within:ring-violet-100 dark:border-white/10 dark:bg-[#17131d]/90 dark:focus-within:border-violet-400/40 dark:focus-within:ring-violet-900/20"><FaSearch className="shrink-0 text-violet-600 dark:text-violet-300" /><input aria-label="Search users" className="w-full bg-transparent text-sm outline-none placeholder:text-gray-500" placeholder="Search people by name or email" value={query} onChange={handleInputChange} /></label>
         {isLoading && query && (
           <p className="mt-3 text-center text-sm text-gray-500">Searching...</p>
         )}

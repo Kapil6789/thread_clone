@@ -1,14 +1,16 @@
 import { faker, simpleFaker } from "@faker-js/faker"
 import prisma from "../prisma/connector.js"
+import bcrypt from "bcrypt"
 const createUser = async (numUsers) => {
     try {
         const userPromise = []
+        const password = await bcrypt.hash("password", 10)
         for (let i = 0; i < numUsers; i++) {
             const tempUser =  prisma.user.create({
                 data: {
                     username: faker.internet.username(),
                     email: faker.internet.email(),
-                    password: "password",
+                    password,
                     bio: faker.lorem.sentence(),
                     public_id:faker.string.uuid()
 

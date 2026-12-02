@@ -55,10 +55,11 @@ const MainMenu = () => {
 
   if (!anchorE1) return null;
   return <div className="fixed inset-0 z-50" onClick={handleClose}>
-    <div className="absolute right-4 top-16 w-52 overflow-hidden rounded-2xl border border-gray-200 bg-white p-1.5 text-gray-900 shadow-xl dark:border-white/10 dark:bg-[#202020] dark:text-white" onClick={(event) => event.stopPropagation()}>
-      <button onClick={handleToggleTheme} className="w-full rounded-xl px-4 py-3 text-left text-sm hover:bg-gray-100 dark:hover:bg-white/10">Toggle theme</button>
-      <Link to={`/profile/threads/${myInfo?._id}`} onClick={handleClose} className="block rounded-xl px-4 py-3 text-sm hover:bg-gray-100 dark:hover:bg-white/10">My profile</Link>
-      <button onClick={handleLogout} className="w-full rounded-xl px-4 py-3 text-left text-sm text-red-600 hover:bg-red-50 dark:hover:bg-red-500/10">Log out</button>
+    <div className="absolute right-4 top-16 w-56 overflow-hidden rounded-3xl border border-violet-100 bg-white/95 p-2 text-gray-900 shadow-2xl shadow-violet-950/15 backdrop-blur dark:border-white/10 dark:bg-[#17131d]/95 dark:text-white" onClick={(event) => event.stopPropagation()}>
+      <p className="px-3 pb-2 pt-1 text-[10px] font-bold uppercase tracking-[0.18em] text-violet-500">Your account</p>
+      <button onClick={handleToggleTheme} className="w-full rounded-2xl px-3 py-3 text-left text-sm font-medium transition hover:bg-violet-50 dark:hover:bg-white/10">Toggle theme</button>
+      <Link to={`/profile/threads/${myInfo?._id}`} onClick={handleClose} className="block rounded-2xl px-3 py-3 text-sm font-medium transition hover:bg-violet-50 dark:hover:bg-white/10">My profile</Link>
+      <button onClick={handleLogout} className="w-full rounded-2xl px-3 py-3 text-left text-sm font-semibold text-violet-600 transition hover:bg-violet-50 dark:text-violet-300 dark:hover:bg-violet-500/10">Log out</button>
     </div>
   </div>;
 };
