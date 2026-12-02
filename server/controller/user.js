@@ -2,10 +2,9 @@ import prisma from "../prisma/connector.js"
 import jwt from "jsonwebtoken"
 import bcrypt from "bcrypt"
 import { cloudinary } from "../config/cloudinary.js"
+import jwtSecret from "../config/jwt.js"
 import pkg from "formidable";
 const { formidable } = pkg;
-
-const JWT_SECRET = process.env.JWT_SECRET || "dev_jwt_secret_key";
 
 // normalized cookie options for consistency
 const isProd = process.env.NODE_ENV === "production";
@@ -41,7 +40,7 @@ const signUpUser = async (req, res) => {
       data: { username, email, password: hashedPassword }
     });
 
-    const token = jwt.sign({ id: user.id }, JWT_SECRET, { expiresIn: "30d" });
+    const token = jwt.sign({ id: user.id }, jwtSecret, { expiresIn: "30d" });
 
     // use normalized cookie options
     res.cookie("thread_token", token, cookieOptions);
@@ -84,7 +83,7 @@ const loginUser = async (req, res, next) => {
       return res.status(401).json({ msg: "invalid credentials" });
     }
 
-    const accessToken = jwt.sign({ id: userExist.id }, JWT_SECRET, { expiresIn: "30d" });
+    const accessToken = jwt.sign({ id: userExist.id }, jwtSecret, { expiresIn: "30d" });
 
     res.cookie("thread_token", accessToken, cookieOptions);
     res.status(200).json({

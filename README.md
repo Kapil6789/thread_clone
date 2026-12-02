@@ -182,7 +182,8 @@ npm install
 Create a `.env` file in the server directory:
 ```env
 DATABASE_URL=postgresql://user:password@localhost:5432/thread_clone
-JWT_SECRET=your_jwt_secret_key
+# Generate a random secret with: node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
+JWT_SECRET=replace_with_generated_random_value
 CLOUDINARY_NAME=your_cloudinary_name
 CLOUDINARY_API_KEY=your_cloudinary_api_key
 CLOUDINARY_API_SECRET=your_cloudinary_api_secret
@@ -259,6 +260,7 @@ The application uses JWT (JSON Web Tokens) for authentication:
 - Sent as cookies with requests
 - Verified using `auth` middleware on protected routes
 - Token contains user ID and is signed with `JWT_SECRET`
+- `JWT_SECRET` is required; use a random value, keep it out of version control, and restart the server after changing it. Rotating it invalidates existing login tokens.
 
 ## 🖼️ Image Management
 
@@ -287,7 +289,7 @@ The project includes seeders for development/testing:
 ### Server `.env`
 ```env
 DATABASE_URL=postgresql://user:password@localhost:5432/thread_clone
-JWT_SECRET=your_secret_key
+JWT_SECRET=replace_with_generated_random_value
 CLOUDINARY_NAME=your_name
 CLOUDINARY_API_KEY=your_key
 CLOUDINARY_API_SECRET=your_secret
